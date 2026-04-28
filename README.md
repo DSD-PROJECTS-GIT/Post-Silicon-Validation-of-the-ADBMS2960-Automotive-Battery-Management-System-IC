@@ -1,0 +1,1 @@
+# Post-Silicon-Validation-of-the-ADBMS2960-Automotive-Battery-Management-System-IC
