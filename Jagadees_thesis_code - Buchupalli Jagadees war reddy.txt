@@ -1,0 +1,150 @@
+PPENDIX
+Pseudocode for Post‑Silicon Validation
+This appendix presents high‑level pseudocode illustrating the post‑silicon validation methodology adopted in this work. The pseudocode represents the logical sequencing of hardware stimulus generation, software‑controlled configuration, block‑level verification, safety validation, Process–Voltage–Temperature (PVT) testing, and debugging. The pseudocode is conceptual in nature and does not disclose proprietary implementation details.
+
+Algorithm 1: Overall Post‑Silicon Validation Flow
+BEGIN Post_Silicon_Validation
+Initialize validation hardware platform
+Initialize programmable power supplies
+Initialize stimulus generation circuits
+Initialize measurement instruments
+Establish communication with DUT using SPI or isoSPI
+Power ON DUT
+Verify device identification and register access
+IF communication fails THEN
+Abort validation and log error
+END IF
+Validate_Ix_ADC_With_PVT
+Validate_VBAT_ADC_With_PVT
+Validate_Vx_AUX_ADC_With_PVT
+Validate_Overcurrent_With_PVT
+Perform_Debugging_If_Required
+Generate validation summary report
+Power OFF DUT
+END Post_Silicon_Validation
+
+Algorithm 2: Current Measurement (Ix ADC) Validation with Integrated PVT
+BEGIN Validate_Ix_ADC_With_PVT
+Configure Ix ADC control registers
+Enable Ix ADC measurement path
+FOR each silicon_sample
+ FOR each temperature_point from −40°C to +125°C
+Stabilize temperature
+  FOR each supply_voltage (minimum, nominal, maximum)
+Apply supply_voltage
+   FOR each stimulus_level in current_stimulus_range
+Generate differential voltage stimulus
+Apply stimulus to Ix ADC input pins
+Trigger Ix ADC conversion
+Read ADC result
+Compute expected digital value
+    Evaluate resolution
+Evaluate linearity
+Evaluate gain error
+Evaluate offset error
+Evaluate measurement repeatability
+    Log Ix ADC result with corresponding PVT condition
+END FOR
+  END FOR
+END FOR
+END FOR
+Disable Ix ADC
+Report Ix ADC validation status
+END Validate_Ix_ADC_With_PVT
+
+Algorithm 3: Battery Pack Voltage (VBAT ADC) Validation with Integrated PVT
+BEGIN Validate_VBAT_ADC_With_PVT
+Configure VBAT ADC registers
+Enable VBAT ADC measurement path
+FOR each silicon_sample
+ FOR each temperature_point
+Stabilize temperature
+  FOR each supply_voltage
+Apply supply_voltage
+   FOR each voltage_stimulus in VBAT_voltage_range
+Generate scaled voltage stimulus
+Apply stimulus to VBAT input pins
+Trigger VBAT ADC conversion
+Read VBAT ADC result
+    Evaluate scaling accuracy
+Evaluate resolution
+Evaluate linearity
+Evaluate gain error
+Verify synchronization with Ix ADC
+    Log VBAT ADC result with corresponding PVT condition
+END FOR
+  END FOR
+END FOR
+END FOR
+Disable VBAT ADC
+Report VBAT ADC validation status
+END Validate_VBAT_ADC_With_PVT
+
+Algorithm 4: System and Auxiliary Voltage (Vx ADC and AUX ADC) Validation with Integrated PVT
+BEGIN Validate_Vx_AUX_ADC_With_PVT
+Configure Vx ADC and AUX ADC registers
+Enable channel multiplexers
+FOR each silicon_sample
+ FOR each temperature_point
+Stabilize temperature
+  FOR each supply_voltage
+Apply supply_voltage
+   FOR each channel in Vx and AUX channels
+Select channel
+Generate corresponding voltage stimulus
+Trigger ADC conversion
+Read ADC output
+    Verify channel correctness
+Verify resolution
+Verify linearity
+Verify channel‑to‑channel consistency
+    Log Vx/AUX ADC result with corresponding PVT condition
+END FOR
+  END FOR
+END FOR
+END FOR
+Disable ADC blocks
+Report Vx and AUX ADC validation status
+END Validate_Vx_AUX_ADC_With_PVT
+
+Algorithm 5: Overcurrent Detection Safety Validation with Integrated PVT
+BEGIN Validate_Overcurrent_With_PVT
+Configure overcurrent thresholds
+Enable overcurrent detection block
+FOR each silicon_sample
+ FOR each temperature_point
+Stabilize temperature
+  FOR each supply_voltage
+Apply supply_voltage
+   Apply normal current stimulus
+Verify no safety alert is asserted
+   Increase stimulus beyond threshold
+Monitor OCA and OCB hardware alerts
+   Measure detection latency
+Verify deterministic behavior
+Verify alert persistence
+   Log safety response with corresponding PVT condition
+END FOR
+ END FOR
+END FOR
+Disable overcurrent detection
+Report overcurrent safety validation status
+END Validate_Overcurrent_With_PVT
+
+Algorithm 6: Debugging and Silicon Defect Identification Across PVT
+BEGIN Perform_Debugging_If_Required
+Verify software configuration
+Verify register read‑back
+Verify hardware stimulus accuracy
+Cross‑check with external measurement instruments
+Isolate individual functional blocks
+Repeat failing tests across PVT conditions
+Test multiple silicon samples
+IF issue is repeatable across PVT conditions and samples THEN
+Classify issue as potential silicon defect
+Document defect conditions and observations
+Escalate for further analysis
+ELSE
+Identify setup or configuration issue
+END IF
+END Perform_Debugging_If_Required
